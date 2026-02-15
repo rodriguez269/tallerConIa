@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sistema de Inventarios - Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">Inventarios Fácil</h1>
+    <div id="headerUsuario" class="header-usuario"></div>
+  </header>
+
+  <main class="app-main">
+    <!-- Login -->
+    <section id="vistaLogin" class="vista">
+      <h2>Iniciar sesión</h2>
+      <div class="card">
+        <label for="inputUsuario">Usuario</label>
+        <input id="inputUsuario" type="text" placeholder="usuario" />
+        <label for="inputContrasena">Contraseña</label>
+        <input id="inputContrasena" type="password" placeholder="contraseña" />
+        <div class="acciones">
+          <button id="botonEntrar" class="btn primary">Entrar</button>
+          <button id="botonInicializar" class="btn">Cargar datos de prueba</button>
+        </div>
+        <p class="nota">Usuarios de prueba: <strong>ana/admin123</strong> (admin), <strong>juan/emple123</strong> (empleado), <strong>maria/emple123</strong> (empleado)</p>
+      </div>
+    </section>
+
+    <!-- Panel Admin -->
+    <section id="vistaAdmin" class="vista oculto">
+      <nav class="menu">
+        <button data-panel="productos" class="btn menu-btn">Productos</button>
+        <button data-panel="categorias" class="btn menu-btn">Categorías</button>
+        <button data-panel="historial" class="btn menu-btn">Historial</button>
+        <button data-panel="estadisticas" class="btn menu-btn">Estadísticas</button>
+        <button id="botonCerrarAdmin" class="btn danger">Cerrar sesión</button>
+      </nav>
+
+      <div id="panelAdminContenido" class="panel-contenido">
+        <!-- Productos -->
+        <div id="panelProductos" class="panel-seccion">
+          <h3>Productos</h3>
+          <div class="card">
+            <form id="formProducto">
+              <input type="hidden" id="inputProductoId" />
+              <label for="inputSku">SKU</label>
+              <input id="inputSku" required />
+              <label for="inputNombreProducto">Nombre</label>
+              <input id="inputNombreProducto" required />
+              <label for="selectCategoriaProducto">Categoría</label>
+              <select id="selectCategoriaProducto"></select>
+              <label for="inputPrecio">Precio</label>
+              <input id="inputPrecio" type="number" min="0" required />
+              <label for="inputStock">Stock</label>
+              <input id="inputStock" type="number" min="0" required />
+              <label for="inputDescripcion">Descripción</label>
+              <input id="inputDescripcion" />
+              <div class="acciones">
+                <button id="botonGuardarProducto" class="btn primary">Guardar producto</button>
+                <button id="botonLimpiarProducto" type="button" class="btn">Limpiar</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h4>Lista de productos</h4>
+            <table id="tablaProductos" class="tabla">
+              <thead>
+                <tr><th>SKU</th><th>Nombre</th><th>Cat</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Categorías -->
+        <div id="panelCategorias" class="panel-seccion oculto">
+          <h3>Categorías</h3>
+          <div class="card">
+            <form id="formCategoria">
+              <input type="hidden" id="inputCategoriaId" />
+              <label for="inputNombreCategoria">Nombre categoría</label>
+              <input id="inputNombreCategoria" required />
+              <div class="acciones">
+                <button id="botonGuardarCategoria" class="btn primary">Guardar categoría</button>
+                <button id="botonLimpiarCategoria" type="button" class="btn">Limpiar</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h4>Lista de categorías</h4>
+            <ul id="listaCategorias" class="lista"></ul>
+          </div>
+        </div>
+
+        <!-- Historial -->
+        <div id="panelHistorial" class="panel-seccion oculto">
+          <h3>Historial de movimientos</h3>
+          <div class="card">
+            <div class="filtros">
+              <label>Filtro por tipo</label>
+              <select id="filtroTipo">
+                <option value="">Todos</option>
+                <option value="entrada">Entrada</option>
+                <option value="salida">Salida</option>
+                <option value="ajuste">Ajuste</option>
+              </select>
+              <label>Desde</label>
+              <input id="filtroDesde" type="date" />
+              <label>Hasta</label>
+              <input id="filtroHasta" type="date" />
+              <button id="botonFiltrarHistorial" class="btn">Filtrar</button>
+            </div>
+            <table id="tablaHistorial" class="tabla">
+              <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Usuario</th><th>Nota</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div id="panelEstadisticas" class="panel-seccion oculto">
+          <h3>Estadísticas</h3>
+          <div class="card">
+            <label for="inputUmbralBajoStock">Umbral bajo stock</label>
+            <input id="inputUmbralBajoStock" type="number" min="0" value="5" />
+            <button id="botonActualizarEstadisticas" class="btn">Actualizar</button>
+            <div id="estadisticasContenido" class="estadisticas"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Empleado -->
+    <section id="vistaEmpleado" class="vista oculto">
+      <nav class="menu">
+        <button data-panel="registrarEntrada" class="btn menu-btn">Registrar entrada</button>
+        <button data-panel="registrarSalida" class="btn menu-btn">Registrar salida</button>
+        <button data-panel="consultarInventario" class="btn menu-btn">Consultar inventario</button>
+        <button id="botonCerrarEmpleado" class="btn danger">Cerrar sesión</button>
+      </nav>
+
+      <div id="panelEmpleadoContenido" class="panel-contenido">
+        <!-- Registrar entrada -->
+        <div id="panelRegistrarEntrada" class="panel-seccion">
+          <h3>Registrar entrada</h3>
+          <div class="card">
+            <form id="formEntrada">
+              <label for="selectProductoEntrada">Producto</label>
+              <select id="selectProductoEntrada"></select>
+              <label for="inputCantidadEntrada">Cantidad</label>
+              <input id="inputCantidadEntrada" type="number" min="1" required />
+              <label for="inputNotaEntrada">Nota</label>
+              <input id="inputNotaEntrada" />
+              <div class="acciones">
+                <button id="botonRegistrarEntrada" class="btn primary">Registrar entrada</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Registrar salida -->
+        <div id="panelRegistrarSalida" class="panel-seccion oculto">
+          <h3>Registrar salida</h3>
+          <div class="card">
+            <form id="formSalida">
+              <label for="selectProductoSalida">Producto</label>
+              <select id="selectProductoSalida"></select>
+              <label for="inputCantidadSalida">Cantidad</label>
+              <input id="inputCantidadSalida" type="number" min="1" required />
+              <label for="inputNotaSalida">Nota</label>
+              <input id="inputNotaSalida" />
+              <div class="acciones">
+                <button id="botonRegistrarSalida" class="btn primary">Registrar salida</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Consultar inventario -->
+        <div id="panelConsultarInventario" class="panel-seccion oculto">
+          <h3>Inventario disponible</h3>
+          <div class="card">
+            <table id="tablaInventario" class="tabla">
+              <thead><tr><th>SKU</th><th>Nombre</th><th>Cat</th><th>Precio</th><th>Stock</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>Demo local - datos guardados en localStorage (prefijo <code>invApp_</code>)</small>
+  </footer>
+
+  <div id="notificacion" class="notificacion oculto"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
